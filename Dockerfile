@@ -1,6 +1,5 @@
 FROM ubuntu:22.04
-RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY index.html /app/index.html
+ENV DEBIAN_FRONTEND=noninteractive DISPLAY=:99
+RUN apt-get update && apt-get install -y --no-install-recommends xvfb fluxbox x11vnc novnc websockify xterm fonts-dejavu-core dbus-x11 && rm -rf /var/lib/apt/lists/* && printf '%s' '<!doctype html><meta http-equiv="refresh" content="0;url=vnc.html?autoconnect=true&resize=scale">' > /usr/share/novnc/index.html
 EXPOSE 8080
-CMD ["python3", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+CMD ["bash", "-c", "Xvfb :99 -screen 0 1024x640x16 & sleep 1; fluxbox & xterm -geometry 100x30+20+20 & x11vnc -display :99 -forever -shared -rfbport 5900 -nopw -quiet & exec websockify --web=/usr/share/novnc 8080 localhost:5900"]
